@@ -94,7 +94,7 @@ class WebSocket implements KIWebSocket {
 
   /// 获取连接状态.
   @override
-  WebSocketState state() {
-    return WebSocketState.values[_socket?.readyState ?? 3];
+  KIWebSocketState state() {
+    return KIWebSocketState.values[_socket?.readyState ?? 3];
   }
 }

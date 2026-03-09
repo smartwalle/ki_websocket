@@ -32,10 +32,10 @@ abstract class KIWebSocket {
   void sendUint8List(Uint8List data);
 
   /// 获取连接状态.
-  WebSocketState state();
+  KIWebSocketState state();
 }
 
-enum WebSocketState {
+enum KIWebSocketState {
   /// 连接中
   connecting,
 

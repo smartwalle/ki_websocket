@@ -1,5 +1,6 @@
-import 'dart:html' as html;
+import 'package:web/web.dart' as html;
 import 'dart:typed_data';
+import 'dart:js_interop';
 
 import 'package:ki_websocket/ki_websocket.dart';
 
@@ -76,11 +77,13 @@ class WebSocket implements KIWebSocket {
 
     _socket!.onMessage.listen((event) {
       if (_onMessage != null) {
-        if (event.data is ByteBuffer) {
-          var buf = event.data as ByteBuffer;
+        final data = event.data;
+        if (data.isA<JSArrayBuffer>()) {
+          final buf = (data as JSArrayBuffer).toDart;
           _onMessage!(buf.asUint8List());
-        } else {
-          _onMessage!(event.data);
+        } else if (data.isA<JSString>()) {
+          final str = (data as JSString).toDart;
+          _onMessage!(str);
         }
       }
     });
@@ -96,17 +99,17 @@ class WebSocket implements KIWebSocket {
   /// 发送数据.
   @override
   void send(String data) {
-    _socket?.sendString(data);
+    _socket?.send(data.toJS);
   }
 
   @override
   void sendUint8List(Uint8List data) {
-    _socket?.sendByteBuffer(data.buffer);
+    _socket?.send(data.buffer.toJS);
   }
 
   /// 获取连接状态.
   @override
-  WebSocketState state() {
-    return WebSocketState.values[_socket?.readyState ?? 3];
+  KIWebSocketState state() {
+    return KIWebSocketState.values[_socket?.readyState ?? 3];
   }
 }
